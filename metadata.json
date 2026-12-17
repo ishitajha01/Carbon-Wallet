@@ -1,0 +1,6 @@
+{
+  "name": "WattWise",
+  "description": "Mobile-first household utility bill scanner, footprint calculator, AI energy coach, fair peer leaderboard, and green rewards ledger.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
