@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Award, Camera, Home, Loader2, Sparkles, Trophy } from 'lucide-react';
+import { Award, BarChart3, Home, Loader2, Sparkles, Users } from 'lucide-react';
 import { api, type ConfirmBillApiResponse, type DashboardPayload } from './client/api.ts';
 import { CoachScreen } from './client/screens/CoachScreen.tsx';
 import { HomeScreen } from './client/screens/HomeScreen.tsx';
@@ -9,7 +9,7 @@ import { RewardsScreen } from './client/screens/RewardsScreen.tsx';
 import { ScanBillScreen } from './client/screens/ScanBillScreen.tsx';
 import type { ExtractedBillFields } from './shared/types.ts';
 
-export type ScreenId = 'home' | 'scan' | 'review' | 'coach' | 'leaderboard' | 'rewards';
+export type ScreenId = 'home' | 'analytics' | 'scan' | 'review' | 'coach' | 'leaderboard' | 'rewards';
 
 interface PendingReviewState {
   fields: ExtractedBillFields;
@@ -30,6 +30,8 @@ export default function App() {
     try {
       const data = await api.getDashboard();
       setDashboard(data);
+    } catch {
+      setDashboard(null);
     } finally {
       setLoadingDashboard(false);
     }
@@ -64,30 +66,30 @@ export default function App() {
 
   const navItems: Array<{ id: ScreenId; label: string; icon: typeof Home }> = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'scan', label: 'Scan', icon: Camera },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'coach', label: 'Coach', icon: Sparkles },
-    { id: 'leaderboard', label: 'Peers', icon: Trophy },
-    { id: 'rewards', label: 'Rewards', icon: Award },
+    { id: 'leaderboard', label: 'Community', icon: Users },
+    { id: 'rewards', label: 'Wallet', icon: Award },
   ];
 
-  const activeNavId: ScreenId = screen === 'review' ? 'scan' : screen;
+  const activeNavId: ScreenId = screen === 'review' || screen === 'scan' ? 'home' : screen;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F5] text-[#141A16]">
+    <div className="min-h-screen flex flex-col bg-[#F5F7F2] text-[#173F35]">
       {/* Desktop & Mobile Top Navigation Header */}
       <header className="sticky top-0 z-30 h-14 md:h-16 bg-white/95 backdrop-blur-md border-b border-[#E4E7E3]">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => setScreen('home')}
             className="text-xl font-bold font-display tracking-tight text-[#141A16] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            WattWise
+            Carbon Wallet
           </button>
 
           {/* Zone 2: Desktop Single-line Nav Links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium">
             {navItems.map((item) => {
               const isActive = activeNavId === item.id;
               return (
@@ -114,7 +116,7 @@ export default function App() {
               onClick={() => setScreen('rewards')}
               className="md:hidden inline-flex items-center gap-1.5 text-xs font-mono tabular-nums font-semibold text-[#0F766E] min-h-[44px] px-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {dashboard?.household.creditBalance ?? 0} Credits
+              Wallet
             </button>
             <button
               type="button"
@@ -136,8 +138,9 @@ export default function App() {
           </div>
         ) : (
           <>
-            {screen === 'home' && dashboard && (
+            {(screen === 'home' || screen === 'analytics') && (
               <HomeScreen
+                analyticsOnly={screen === 'analytics'}
                 dashboard={dashboard}
                 onNavigate={setScreen}
                 onResetDemo={handleResetDemo}
