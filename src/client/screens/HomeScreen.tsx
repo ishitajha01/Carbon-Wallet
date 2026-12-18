@@ -52,7 +52,7 @@ function Trend() {
   </section>;
 }
 
-function DynamicCalculator() {
+export function DynamicCalculator({onSave, busy=false}: {onSave?: (s:Scenario)=>Promise<boolean>; busy?:boolean} = {}) {
   const [scenario,setScenario] = useState<Scenario>(() => ({...scenarioDefaults.electricity}));
   const [saved,setSaved] = useState(false);
   const update = (key: 'intensity'|'minutesSaved'|'days'|'rate'|'factor', value: number) => {
@@ -78,7 +78,7 @@ function DynamicCalculator() {
         <div><p className="text-sm text-[#536458]">Estimated savings over {scenario.days} days</p><p className="mt-2 text-4xl font-bold text-[#173f35]">{number(output.units,2)} <span className="text-xl">{unit}</span></p>
           <div className="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-[#cedecb]"><div><p className="text-xs text-[#536458]">Cost</p><p className="text-xl font-bold">{inr(output.rupees)}</p></div><div><p className="text-xs text-[#536458]">Emissions</p><p className="text-xl font-bold">{number(output.kgCo2e,2)} kg</p></div></div>
         </div><p className="mt-4 text-xs text-[#536458]">What-if estimate only. Does not affect your score or points.</p>
-        <button type="button" onClick={()=>setSaved(true)} className="mt-4 bg-[#173f35] text-white rounded-xl p-3 text-sm font-semibold cursor-pointer">{saved?'Experiment selected for this session':'Try this experiment'}</button>
+        <button type="button" disabled={busy} onClick={async()=>{if(onSave){setSaved(await onSave(scenario))}else setSaved(true)}} className="mt-4 disabled:opacity-50 bg-[#173f35] text-white rounded-xl p-3 text-sm font-semibold cursor-pointer">{saved?'Experiment saved':'Try this experiment'}</button>
       </div>
     </div>
   </section>;
@@ -132,3 +132,4 @@ export function HomeScreen({ dashboard, onNavigate, onResetDemo, resetting, anal
     </section>
   </div>;
 }
+

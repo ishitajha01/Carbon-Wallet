@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
+import meterDemoRoutes from './src/server/meterDemoRoutes.ts';
 import { ConfirmBillPayloadSchema } from './src/shared/schemas.ts';
 import {
   confirmAndProcessBill,
@@ -37,6 +38,7 @@ async function startServer() {
 
   const app = express();
   app.use(express.json({ limit: '10mb' }));
+  app.use('/api/meter-demo', meterDemoRoutes);
 
   // Dashboard & Household state
   app.get('/api/dashboard', (_req, res) => {
@@ -204,9 +206,10 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`WattWise server listening on http://localhost:${PORT}`);
+  app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
+    console.log(`Carbon Wallet server listening on http://localhost:${PORT}`);
   });
 }
 
 startServer();
+

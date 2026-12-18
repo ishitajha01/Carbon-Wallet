@@ -1,3 +1,5 @@
+> **Capstone demo update:** The default app now opens the community-metering demo, not the legacy bill-only WattWise flow. See [DEMO-WALKTHROUGH.md](DEMO-WALKTHROUGH.md) for startup, five-minute rehearsal and limitations. The existing bill-only implementation is kept for reference.
+
 # WattWise (Carbon Wallet Demo)
 
 A mobile-first household utility bill scanner, deterministic verification and carbon footprint engine, AI energy coach, fair peer leaderboard, and green rewards ledger built for apartment communities.
@@ -52,3 +54,4 @@ See `.env.example`:
 - `npm run lint` — Run TypeScript typechecking (`tsc --noEmit`)
 - `npm run build` — Build production frontend bundle (`dist/`)
 - `npm start` — Run Express production server
+
