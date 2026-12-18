@@ -52,8 +52,8 @@ function Trend() {
   </section>;
 }
 
-export function DynamicCalculator({onSave, busy=false}: {onSave?: (s:Scenario)=>Promise<boolean>; busy?:boolean} = {}) {
-  const [scenario,setScenario] = useState<Scenario>(() => ({...scenarioDefaults.electricity}));
+export function DynamicCalculator({onSave, busy=false, initialUtility='electricity'}: {onSave?: (s:Scenario)=>Promise<boolean>; busy?:boolean; initialUtility?:CalculatorUtility} = {}) {
+  const [scenario,setScenario] = useState<Scenario>(() => ({...scenarioDefaults[initialUtility]}));
   const [saved,setSaved] = useState(false);
   const update = (key: 'intensity'|'minutesSaved'|'days'|'rate'|'factor', value: number) => {
     setScenario(s => ({...s,[key]:value})); setSaved(false);
@@ -61,7 +61,7 @@ export function DynamicCalculator({onSave, busy=false}: {onSave?: (s:Scenario)=>
   const output = estimateScenario(scenario);
   const unit = scenario.utility === 'electricity' ? 'kWh' : scenario.utility === 'water' ? 'kL' : 'm³';
   const fields = scenario.utility === 'electricity' ? 'Appliance power (kW)' : scenario.utility === 'water' ? 'Flow rate (litres/min)' : 'Piped gas flow (m³/hour)';
-  return <section className="rounded-3xl border border-[#e2e9df] bg-white p-5 sm:p-6">
+  return <section id="dynamic-calculator" className="cw-calculator rounded-3xl border border-[#e2e9df] bg-white p-5 sm:p-6">
     <div className="flex items-center gap-2"><Calculator size={20} className="text-[#20836b]"/><h2 className="text-lg font-bold">Dynamic calculator</h2></div>
     <p className="text-sm text-[#536458] mt-1">Try a small change and see its estimated impact.</p>
     <div className="flex flex-wrap gap-2 mt-4" role="group" aria-label="Scenario resource">

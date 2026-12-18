@@ -48,3 +48,28 @@ export interface DemoSnapshot {
   period:string; policy:string; factor:number; households:DemoHousehold[]; ledger:LedgerEntry[]; experiments:Experiment[]; evidence:Evidence[];
   responses:Record<string,string>;
 }
+
+// A dashboard-only estimate for an incomplete week. Compare the same eligible days
+// across a sufficient opt-in cohort; retain the original weights and the actual coverage.
+// This value is never accepted by evaluate() or the settlement ledger.
+export function scorePreview(h:DemoHousehold, group:DemoHousehold[]) {
+  const official=evaluate(h,group);
+  if(official.score!==null||!h.optIn||official.valid.length<5||official.complete||official.expected<=0||official.mean===null)return null;
+  const days=new Set(official.valid.map(r=>r.date));
+  const others=group.filter(p=>p.id!==h.id&&p.optIn&&usage(p).complete)
+    .map(p=>p.readings.filter(r=>days.has(r.date)&&statusOf(r)==='occupied'))
+    .filter(r=>r.length===days.size)
+    .map(r=>mean(r.map(x=>x.actual!))!);
+  if(others.length<4)return null; // selected household + four matched peers
+  const improvement=100*clamp(official.lowerKg/(official.expected*FACTOR*TARGET));
+  const efficiency=100*sum(others.map(v=>v > official.mean! ? 1 : v === official.mean ? 0.5 : 0))/others.length;
+  const consistency=100*official.valid.filter(r=>r.actual!<=r.expected*(1-DAILY_TARGET)).length/official.valid.length;
+  const reliability=official.reliability;
+  return {score:0.5*improvement+0.2*efficiency+0.2*consistency+0.1*reliability,improvement,efficiency,consistency,reliability,days:days.size};
+}
+export function scoreUnavailableReason(h:DemoHousehold,a:ReturnType<typeof evaluate>){
+  if(a.blockers.length)return a.blockers.length+' of 7 days require review ('+a.blockers.map(v=>v.slice(5)).join(', ')+').';
+  if(!h.optIn)return 'Peer comparison is disabled for this household.';
+  if(a.peers<5)return 'Only '+a.peers+' comparable opted-in households have complete readings; at least 5 are needed.';
+  return 'A complete comparable period is required.';
+}

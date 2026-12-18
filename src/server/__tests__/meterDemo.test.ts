@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { snapshot, settle, editReading, resetMeterDemo, setResponse, setOptIn, addExperiment, addEvidence } from '../meterDemoDb.ts';
-import { evaluate, DEMO_DATES, statusOf } from '../../shared/meterDemo.ts';
+import { evaluate, scorePreview, scoreUnavailableReason, DEMO_DATES, statusOf } from '../../shared/meterDemo.ts';
 import { scenarioDefaults } from '../../client/scenario.ts';
 
 let db:Database.Database;
@@ -59,6 +59,31 @@ describe('meter demo vertical slice',()=>{
   expect(s.experiments[0].units).toBeCloseTo(36);
   expect(s.evidence).toHaveLength(1);
   expect(s.ledger).toHaveLength(0);
+ });
+ it('shows a labeled preview for six matched days without bypassing the reward hold',()=>{
+  const s=setResponse('ishita','away',db);
+  const h=s.households[0];
+  const e=evaluate(h,s.households);
+  const preview=scorePreview(h,s.households);
+  expect(e.score).toBeNull();
+  expect(preview?.days).toBe(6);
+  expect(preview?.score).toBeGreaterThan(0);
+  expect(preview?.reliability).toBeCloseTo(600/7);
+  expect(scoreUnavailableReason(h,e)).toContain('require review');
+  expect(settle(h.id,db).awarded).toBe(0);
+  const fixed=editReading(h.id,DEMO_DATES[6],8.2,'occupied',db);
+  expect(evaluate(fixed.households[0],fixed.households).score).not.toBeNull();
+  expect(scorePreview(fixed.households[0],fixed.households)).toBeNull();
+ });
+ it('does not create previews with too few eligible days or opted-in peers',()=>{
+  const s=snapshot(db);
+  const away=s.households.find(h=>h.id==='away')!;
+  expect(scorePreview(away,s.households)).toBeNull();
+  const edited=setResponse('ishita','away',db);
+  setOptIn('peer1',false,db);
+  setOptIn('peer2',false,db);
+  const updated=snapshot(db);
+  expect(scorePreview(edited.households[0],updated.households)).toBeNull();
  });
  it('reset restores seed, clears transactions, preserves other tables',()=>{
   db.exec('CREATE TABLE unrelated(x INTEGER); INSERT INTO unrelated VALUES(1)');
